@@ -1,11 +1,12 @@
 use std::{env, error::Error};
 use std::{fs};
 use std::process;
-use minigrep::search;
+use minigrep::{search, search_case_insensitive};
 
 struct Config {
     query: String,
     file_path: String,
+    ignore_case: bool,
 }
 
 impl Config {
@@ -18,9 +19,17 @@ impl Config {
         let query = args[1].clone();
         let file_path = args[2].clone();
 
+        let mut ignore_case = env::var("IGNORE_CASE").is_ok();
+
+        // Add flag for case insensitivity.
+        if args.len() > 3 {
+            ignore_case = args[3] == "1";
+        }
+
         Ok(Config {
             query,
             file_path,
+            ignore_case,
         })
 
     }
@@ -30,7 +39,14 @@ fn run(config: Config) -> Result<(), Box<dyn Error>> {
 
     let contents = fs::read_to_string(config.file_path)?;
 
-    for line in search(&config.query, &contents) {
+    // Not sure why but I have a hard time remembering these let if, if let, if match things.
+    let results = if config.ignore_case {
+        search_case_insensitive(&config.query, &contents)
+    } else {
+        search(&config.query, &contents)
+    };
+
+    for line in results {
         println!("{line}");
     }
 

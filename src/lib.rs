@@ -15,11 +15,11 @@ pub fn search<'a>(query: &str, contents: &'a str) -> Vec<&'a str> {
 
 pub fn search_case_insensitive<'a>(query: &str, contents: &'a str) -> Vec<&'a str> {
 
+    let query = query.to_lowercase();
     let mut results = Vec::new();
 
     for line in contents.lines() {
-        let lower = line.to_lowercase();
-        if lower.contains(&query.to_lowercase()) {
+        if line.to_lowercase().contains(&query.to_lowercase()) {
             results.push(line);
         }
     }
