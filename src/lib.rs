@@ -11,15 +11,16 @@ pub fn search<'a>(query: &str, contents: &'a str) -> Vec<&'a str> {
 
 pub fn search_case_insensitive<'a>(query: &str, contents: &'a str) -> Vec<&'a str> {
 
-    let mut results = Vec::new();
+    let query = &query.to_lowercase();
 
-    for line in contents.lines() {
-        if line.to_lowercase().contains(&query.to_lowercase()) {
-            results.push(line);
-        }
-    }
+    contents
+        .lines()
+        // I wanted to use a map but it kept complaining about the type
+        // I'm not sure if that's because it's converting it or if
+        // there's a way around this?
+        .filter(|line| line.to_lowercase().contains(query))
+        .collect()
 
-    results
 }
 
 #[cfg(test)]
