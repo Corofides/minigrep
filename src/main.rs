@@ -51,10 +51,10 @@ fn run(config: Config) -> Result<(), Box<dyn Error>> {
     let contents = fs::read_to_string(config.file_path)?;
 
     // Not sure why but I have a hard time remembering these let if, if let, if match things.
-    let results = if config.ignore_case {
-        search_case_insensitive(&config.query, &contents)
+    let results: Vec<&str> = if config.ignore_case {
+        search_case_insensitive(&config.query, &contents).collect()
     } else {
-        search(&config.query, &contents)
+        search(&config.query, &contents).collect()
     };
 
     for line in results {
